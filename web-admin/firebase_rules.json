@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "devices": { ".read": true, ".write": true },
+    "drivers": { ".read": true, ".write": true },
+    "shifts": { ".read": true, ".write": true },
+    "notifications": { ".read": true, ".write": true },
+    "settings": { ".read": true, ".write": true }
+  }
+}

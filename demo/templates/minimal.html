@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetFace AI v2.0 — Giám sát chủ xe tối giản</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --muted-bg: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink-1: #0f172a;
+      --ink-2: #475569;
+      --primary: #1e293b;
+      --emerald: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #a7f3d0;
+      --crimson: #dc2626;
+      --crimson-bg: #fef2f2;
+      --crimson-bd: #fecaca;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: #eef2f6;
+      color: var(--ink-1);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 32px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+    }
+    .app-bar {
+      background: var(--surface);
+      padding: 18px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+    .brand-dot.ok { background: var(--emerald); }
+    .brand-dot.alert { background: var(--crimson); }
+    .plate-chip {
+      font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-2);
+      background: var(--muted-bg); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .task-nav {
+      display: grid; grid-template-columns: 1fr 1fr; background: var(--surface);
+      padding: 6px; margin: 16px 20px 0; border-radius: 12px; border: 1px solid var(--border); gap: 6px;
+    }
+    .task-tab {
+      border: none; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600;
+      padding: 10px 8px; border-radius: 8px; cursor: pointer;
+    }
+    .task-tab.active { background: var(--primary); color: #fff; }
+    .screen { padding: 24px 20px 28px; display: none; flex-direction: column; gap: 18px; flex: 1; }
+    .screen.active { display: flex; }
+    .screen-title { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+    .screen-sub { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; }
+    .field input {
+      width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--border-strong);
+      border-radius: 12px; font-size: 15px; background: var(--surface);
+    }
+    .scan-stage {
+      position: relative; width: 100%; aspect-ratio: 4/5; background: #0f172a;
+      border-radius: 24px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .scan-stage video, .scan-stage img { width: 100%; height: 100%; object-fit: cover; }
+    .oval-guide {
+      position: absolute; width: 64%; height: 68%; border: 2.5px dashed rgba(255,255,255,0.85);
+      border-radius: 50%; box-shadow: 0 0 0 999px rgba(15,23,42,0.45); pointer-events: none;
+    }
+    .btn {
+      width: 100%; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-1);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-danger { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    .btn-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--ink-2); font-size: 13px; min-height: 42px; }
+    .status-hero {
+      border-radius: 20px; padding: 28px 22px; border: 1.5px solid var(--border-strong);
+      background: var(--muted-bg); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    }
+    .status-hero.state-approved { background: var(--emerald-bg); border-color: var(--emerald-bd); }
+    .status-hero.state-intruder { background: var(--crimson-bg); border-color: var(--crimson); }
+    .status-label { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+    .state-approved .status-label { color: var(--emerald); }
+    .state-intruder .status-label { color: var(--crimson); }
+    .status-meta { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+    .evidence-box {
+      background: var(--surface); border: 1.5px solid var(--crimson-bd); border-radius: 18px;
+      padding: 16px; display: none; flex-direction: column; gap: 12px;
+    }
+    .evidence-box.visible { display: flex; }
+    .evidence-photos { display: grid; grid-template-columns: 124px 1fr; gap: 10px; }
+    .evidence-photos img { width: 100%; height: 124px; object-fit: cover; border-radius: 12px; background: #0f172a; }
+    .video-box { background: #0f172a; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-size: 12px; font-family: var(--mono); }
+    .video-box img { width: 100%; height: 100%; object-fit: cover; }
+    .feedback { font-size: 13px; font-family: var(--mono); text-align: center; min-height: 18px; color: var(--ink-2); }
+    .sim-drawer { width: 100%; max-width: 430px; margin-top: 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 12px 16px; }
+    .sim-drawer summary { font-size: 12px; font-weight: 600; font-family: var(--mono); color: var(--ink-2); cursor: pointer; }
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .sim-btn { min-height: 36px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <header class="app-bar">
+      <div class="brand"><span id="statusDot" class="brand-dot"></span><span>FleetFace AI v2</span></div>
+      <span id="plateChip" class="plate-chip">51K-123.45</span>
+    </header>
+
+    <nav class="task-nav">
+      <button id="tabRegister" class="task-tab active" onclick="switchTask('register')">1. Đăng ký chủ xe</button>
+      <button id="tabMonitor" class="task-tab" onclick="switchTask('monitor')">2. Theo dõi trực tiếp</button>
+    </nav>
+
+    <section id="screenRegister" class="screen active">
+      <div id="stepLogin" style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <h1 class="screen-title">Đăng ký chủ xe</h1>
+          <p class="screen-sub">Đăng nhập thông tin xe và quét khuôn mặt bằng SFace INT8 (CPU-only).</p>
+        </div>
+        <div class="field">
+          <label for="ownerName">Tên chủ xe</label>
+          <input id="ownerName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" />
+        </div>
+        <div class="field">
+          <label for="ownerPin">Mã PIN dự phòng (4 số)</label>
+          <input id="ownerPin" type="password" inputmode="numeric" value="1234" />
+        </div>
+        <button class="btn btn-primary" onclick="goToScan()">Tiếp tục quét khuôn mặt</button>
+      </div>
+
+      <div id="stepScan" style="display:none; flex-direction:column; gap:14px;">
+        <div>
+          <h1 class="screen-title">Quét khuôn mặt</h1>
+          <p class="screen-sub">Đưa mặt vào giữa khung oval hoặc chọn 1 ảnh rõ mặt.</p>
+        </div>
+        <div class="scan-stage">
+          <video id="enrollVideo" autoplay playsinline muted></video>
+          <img id="enrollPreview" style="display:none;" alt="Preview" />
+          <div class="oval-guide"></div>
+        </div>
+        <canvas id="capCanvas" style="display:none;"></canvas>
+        <button class="btn btn-primary" onclick="enrollOwner()">Chụp &amp; hoàn tất đăng ký</button>
+        <input id="pickPhoto" type="file" accept="image/*" style="display:none;" onchange="onPick(event)" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-ghost" onclick="document.getElementById('pickPhoto').click()">Chọn 1 ảnh</button>
+          <button class="btn btn-ghost" onclick="backLogin()">Quay lại</button>
+        </div>
+        <div id="enrollFb" class="feedback"></div>
+      </div>
+    </section>
+
+    <section id="screenMonitor" class="screen">
+      <div id="statusHero" class="status-hero">
+        <div id="statusLabel" class="status-label">KHÔNG CÓ AI</div>
+        <div id="statusDetail" style="font-size:14px; color:var(--ink-2);">Cabin đang trống hoặc xe chưa khởi động.</div>
+        <div id="statusMeta" class="status-meta">Model: SFace INT8</div>
+      </div>
+
+      <div id="evidenceBox" class="evidence-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:14px; color:var(--crimson);">Bằng chứng &amp; video trực tiếp</strong>
+          <a id="gpsLink" href="#" target="_blank" style="font-family:var(--mono); font-size:12px;">Xem GPS</a>
+        </div>
+        <div class="evidence-photos">
+          <img id="evFace" src="" alt="Mặt kẻ lạ" />
+          <img id="evCabin" src="" alt="Toàn cabin" />
+        </div>
+        <div class="video-box" id="videoBox"><span>Bấm "Xem Live" hoặc mở clip 15 giây</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-danger" style="min-height:42px; font-size:13px;" onclick="toggleLive()">Xem Live cabin</button>
+          <a id="clipLink" href="#" target="_blank" class="btn btn-ghost">Mở clip 15 giây</a>
+        </div>
+        <div id="shaText" class="status-meta" style="font-size:11px; word-break:break-all;">SHA-256: --</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-emerald" style="min-height:44px; font-size:13px;" onclick="act('its_me')">Đúng là tôi</button>
+          <button class="btn btn-primary" style="min-height:44px; font-size:13px;" onclick="act('confirm_theft')">Lưu bằng chứng</button>
+        </div>
+      </div>
+      <div id="monFb" class="feedback"></div>
+    </section>
+  </div>
+
+  <details class="sim-drawer">
+    <summary>Điều khiển test nhanh · <a href="/" style="color:var(--ink-1);">Mở Classic Dashboard</a></summary>
+    <div class="sim-grid">
+      <button class="sim-btn" onclick="setAcc(false)">Đặt: KHÔNG CÓ AI</button>
+      <button class="sim-btn" onclick="setAcc(true)">Bật điện (ACC ON)</button>
+      <button class="sim-btn" onclick="simTamper()" style="color:var(--crimson);">Giả lập: BÁO ĐỘNG</button>
+      <button class="sim-btn" onclick="refreshState()">Làm mới trạng thái</button>
+    </div>
+  </details>
+
+  <script>
+    let streamRef = null, picked = null, curAlert = null, liveOn = false;
+
+    function switchTask(t) {
+      document.getElementById('tabRegister').classList.toggle('active', t === 'register');
+      document.getElementById('tabMonitor').classList.toggle('active', t === 'monitor');
+      document.getElementById('screenRegister').classList.toggle('active', t === 'register');
+      document.getElementById('screenMonitor').classList.toggle('active', t === 'monitor');
+      if (t !== 'register' && streamRef) { streamRef.getTracks().forEach(x => x.stop()); streamRef = null; }
+      if (t === 'monitor') refreshState();
+    }
+
+    async function goToScan() {
+      if (!document.getElementById('ownerName').value.trim()) { document.getElementById('ownerName').focus(); return; }
+      document.getElementById('stepLogin').style.display = 'none';
+      document.getElementById('stepScan').style.display = 'flex';
+      try {
+        streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        document.getElementById('enrollVideo').srcObject = streamRef;
+      } catch (e) {}
+    }
+
+    function backLogin() {
+      if (streamRef) { streamRef.getTracks().forEach(x => x.stop()); streamRef = null; }
+      document.getElementById('stepScan').style.display = 'none';
+      document.getElementById('stepLogin').style.display = 'flex';
+    }
+
+    function onPick(ev) {
+      picked = ev.target.files[0];
+      if (!picked) return;
+      const img = document.getElementById('enrollPreview');
+      img.src = URL.createObjectURL(picked);
+      img.style.display = 'block';
+      document.getElementById('enrollVideo').style.display = 'none';
+    }
+
+    async function enrollOwner() {
+      const fb = document.getElementById('enrollFb');
+      let blob = picked;
+      if (!blob) {
+        const v = document.getElementById('enrollVideo');
+        if (!v.videoWidth) { fb.textContent = 'Hãy chọn 1 ảnh có sẵn.'; return; }
+        const c = document.getElementById('capCanvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+      }
+      const fd = new FormData();
+      fd.append('name', document.getElementById('ownerName').value.trim());
+      fd.append('role', 'OWNER');
+      fd.append('pin', document.getElementById('ownerPin').value.trim() || '1234');
+      fd.append('photo', blob, 'owner.jpg');
+      const r = await fetch('/api/v2/enroll-photo', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (!r.ok) { fb.textContent = d.error || 'Ảnh chưa đạt chuẩn.'; return; }
+      fb.textContent = 'Đăng ký thành công!';
+      setTimeout(() => { backLogin(); switchTask('monitor'); }, 700);
+    }
+
+    async function refreshState() {
+      const d = await fetch('/api/v2/state').then(r => r.json());
+      document.getElementById('plateChip').textContent = d.vehicle_plate;
+      const ts = d.three_state;
+      const hero = document.getElementById('statusHero');
+      const lbl = document.getElementById('statusLabel');
+      const det = document.getElementById('statusDetail');
+      const meta = document.getElementById('statusMeta');
+      const dot = document.getElementById('statusDot');
+      const ev = document.getElementById('evidenceBox');
+
+      if (ts.label_code === 'INTRUDER') {
+        hero.className = 'status-hero state-intruder';
+        dot.className = 'brand-dot alert';
+        lbl.textContent = ts.label_vi;
+        det.textContent = 'Phát hiện người lạ hoặc hành vi bất thường trên xe.';
+        curAlert = ts.alert;
+        if (curAlert) {
+          meta.textContent = `${curAlert.event_type} · ${curAlert.lighting_mode} · ${curAlert.created_at}`;
+          ev.classList.add('visible');
+          document.getElementById('evFace').src = curAlert.face_crop_path + '?t=' + Date.now();
+          document.getElementById('evCabin').src = curAlert.cabin_snapshot_path + '?t=' + Date.now();
+          document.getElementById('gpsLink').href = `https://maps.google.com/?q=${curAlert.gps_lat},${curAlert.gps_lng}`;
+          document.getElementById('clipLink').href = curAlert.clip_path || '#';
+          document.getElementById('shaText').textContent = 'SHA-256: ' + (curAlert.sha256_digest || '--');
+        }
+      } else if (ts.label_code === 'APPROVED') {
+        hero.className = 'status-hero state-approved';
+        dot.className = 'brand-dot ok';
+        ev.classList.remove('visible');
+        lbl.textContent = ts.label_vi;
+        det.textContent = 'Người lái: ' + (ts.driver_name || 'Chủ xe');
+        meta.textContent = 'Cosine ' + Number(ts.similarity || 0).toFixed(2) + ' · ' + d.model;
+      } else {
+        hero.className = 'status-hero';
+        dot.className = 'brand-dot';
+        ev.classList.remove('visible');
+        lbl.textContent = ts.label_vi;
+        det.textContent = ts.acc_on ? 'Xe bật điện · Đang chờ khuôn mặt.' : 'Cabin trống · Xe đang tắt máy.';
+        meta.textContent = 'Model: ' + d.model;
+      }
+    }
+
+    function toggleLive() {
+      liveOn = !liveOn;
+      document.getElementById('videoBox').innerHTML = liveOn
+        ? '<img src="/video_feed?t=' + Date.now() + '" alt="Live" />'
+        : '<span>Đã tắt luồng xem trực tiếp</span>';
+    }
+
+    async function act(action) {
+      if (!curAlert) return;
+      const r = await fetch(`/api/v2/alerts/${curAlert.id}/action`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action })
+      });
+      if (r.ok && action === 'confirm_theft') window.open(`/api/v2/alerts/${curAlert.id}/evidence-pack`, '_blank');
+      document.getElementById('monFb').textContent = 'Đã xử lý: ' + action;
+      refreshState();
+    }
+
+    async function setAcc(on) {
+      await fetch('/api/acc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acc_on: on }) });
+      refreshState();
+    }
+
+    async function simTamper() {
+      await fetch('/api/v2/simulate-tamper', { method: 'POST' });
+      switchTask('monitor');
+    }
+
+    setInterval(refreshState, 3000);
+    refreshState();
+  </script>
+</body>
+</html>

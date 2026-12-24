@@ -1,0 +1,29 @@
+# Android / Gradle build outputs
+android-system/.gradle/
+android-system/.idea/
+android-system/local.properties
+android-system/**/build/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Large APK binaries (>100MB GitHub git limit; attach via GitHub Releases instead)
+releases/*.apk
+*.apk
+*.aab
+
+# Runtime biometric / local database state (do not commit personal face data)
+web-admin/cloud_store.json
+demo/data/*.db
+demo/data/*.db-shm
+demo/data/*.db-wal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*

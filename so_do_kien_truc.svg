@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 900" width="1250" height="900" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1250" height="900" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="625" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#0F172A">
+    SƠ ĐỒ KIẾN TRÚC HỆ THỐNG ĐỊNH DANH TÀI XẾ &amp; GIÁM SÁT CA LÁI THỜI GIAN THỰC
+  </text>
+  <text x="625" y="58" text-anchor="middle" font-size="13" fill="#475569">
+    MobileFaceNet (FP16/INT8 + NNAPI)  |  Liveness Detection  |  CSRT (640×360)  |  Voting/Debounce → App Chủ xe
+  </text>
+
+  <!-- ==================== EDGE DEVICE CONTAINER (ANDROID BOX) ==================== -->
+  <rect x="20" y="76" width="888" height="802" rx="14" fill="#F8FAFC" stroke="#2563EB" stroke-width="2" stroke-dasharray="8 4"/>
+  <rect x="38" y="64" width="445" height="24" rx="6" fill="#2563EB"/>
+  <text x="260" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">
+    THIẾT BỊ BIÊN: ANDROID BOX (TFLite FP16/INT8 — CPU / GPU / NNAPI)
+  </text>
+
+  <!-- ==================== LAYER 1: INPUT LAYER ==================== -->
+  <rect x="52" y="102" width="838" height="106" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="66" y="122" font-size="12" font-weight="700" fill="#1D4ED8">
+    1. TẦNG THU NHẬN DỮ LIỆU &amp; TỐI ƯU KHUNG HÌNH (INPUT &amp; RESIZE)
+  </text>
+
+  <rect x="68" y="134" width="246" height="60" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="191" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Camera Cabin (USB UVC)</text>
+  <text x="191" y="179" text-anchor="middle" font-size="12" fill="#475569">Luồng video thời gian thực (30 FPS)</text>
+
+  <rect x="348" y="134" width="246" height="60" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="471" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Giải mã &amp; Giảm phân giải</text>
+  <text x="471" y="179" text-anchor="middle" font-size="12" fill="#1D4ED8">YUV → RGB, Resize 640×360 (Tối ưu CPU)</text>
+
+  <rect x="628" y="134" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="750" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Tín hiệu xe (ACC / GPS / Clock)</text>
+  <text x="750" y="179" text-anchor="middle" font-size="12" fill="#475569">Kích hoạt ca lái &amp; mốc thời gian</text>
+
+  <line x1="314" y1="164" x2="344" y2="164" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- ==================== LAYER 2: DETECTION, LIVENESS & ROUTING ==================== -->
+  <rect x="52" y="232" width="838" height="106" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="66" y="252" font-size="12" font-weight="700" fill="#047857">
+    2. TẦNG PHÁT HIỆN KHUÔN MẶT, CHỐNG GIẢ MẠO (LIVENESS) &amp; ĐIỀU PHỐI
+  </text>
+
+  <rect x="68" y="264" width="246" height="60" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="191" y="289" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">Phát hiện khuôn mặt (Detector)</text>
+  <text x="191" y="309" text-anchor="middle" font-size="12" fill="#475569">MTCNN / RetinaFace / YuNet (5 mốc)</text>
+
+  <rect x="348" y="264" width="246" height="60" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="471" y="287" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">Liveness Check &amp; Căn chỉnh</text>
+  <text x="471" y="308" text-anchor="middle" font-size="11.5" fill="#047857">EAR / MiniFASNet + Align 112×112</text>
+
+  <rect x="628" y="264" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="750" y="289" text-anchor="middle" font-size="13" font-weight="700" fill="#0369A1">Luồng nhanh (Fast Tracking Path)</text>
+  <text x="750" y="309" text-anchor="middle" font-size="12" fill="#475569">Khung 640×360 → CSRT (bỏ qua CNN)</text>
+
+  <line x1="314" y1="294" x2="344" y2="294" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <path d="M 471 194 L 471 218 L 191 218 L 191 260" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <rect x="225" y="207" width="182" height="20" rx="4" fill="#EFF6FF"/>
+  <text x="316" y="221" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8">Chưa track / Tái xác thực</text>
+
+  <path d="M 471 218 L 750 218 L 750 260" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-cyan)"/>
+  <rect x="536" y="207" width="144" height="20" rx="4" fill="#E0F2FE"/>
+  <text x="608" y="221" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0369A1">Đang theo dõi CSRT</text>
+
+  <!-- ==================== LAYER 3: CORE AI ENGINE ==================== -->
+  <rect x="52" y="362" width="838" height="206" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="66" y="382" font-size="12" font-weight="700" fill="#B45309">
+    3. TẦNG LÕI AI: MOBILEFACENET LƯỢNG TỬ HÓA (FP16/INT8) &amp; CSRT TRACKER
+  </text>
+
+  <rect x="68" y="394" width="462" height="160" rx="9" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="82" y="414" font-size="12" font-weight="700" fill="#B45309">Nhánh Định danh — MobileFaceNet (TFLite FP16/INT8 + NNAPI)</text>
+
+  <rect x="82" y="426" width="204" height="52" rx="7" fill="#FEFCE8" stroke="#EAB308" stroke-width="1.2"/>
+  <text x="184" y="448" text-anchor="middle" font-size="12.5" font-weight="700" fill="#854D0E">MobileFaceNet (FP16/INT8)</text>
+  <text x="184" y="466" text-anchor="middle" font-size="11.5" fill="#713F12">Depthwise Conv + GDConv (NNAPI)</text>
+
+  <rect x="312" y="426" width="204" height="52" rx="7" fill="#FEFCE8" stroke="#EAB308" stroke-width="1.2"/>
+  <text x="414" y="448" text-anchor="middle" font-size="12.5" font-weight="700" fill="#854D0E">Face Embedding Vector</text>
+  <text x="414" y="466" text-anchor="middle" font-size="11.5" fill="#713F12">Vector 128-D/512-D (L2 Norm)</text>
+
+  <rect x="82" y="494" width="434" height="48" rx="7" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.2"/>
+  <text x="299" y="515" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9A3412">So khớp Cosine Similarity (Chỉ chạy khi đạt Liveness)</text>
+  <text x="299" y="533" text-anchor="middle" font-size="11.5" fill="#7C2D12">Tìm Max(Similarity) ≥ Ngưỡng τ → Ứng viên Driver ID / Unknown</text>
+
+  <line x1="286" y1="452" x2="308" y2="452" stroke="#D97706" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <line x1="414" y1="478" x2="414" y2="490" stroke="#D97706" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+
+  <rect x="576" y="394" width="296" height="160" rx="9" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="590" y="414" font-size="12" font-weight="700" fill="#0369A1">Nhánh Theo dõi — OpenCV CSRT (640×360)</text>
+
+  <rect x="590" y="426" width="268" height="52" rx="7" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.2"/>
+  <text x="724" y="448" text-anchor="middle" font-size="12.5" font-weight="700" fill="#075985">Bộ lọc tương quan CSRT</text>
+  <text x="724" y="466" text-anchor="middle" font-size="11.5" fill="#0C4A6E">Channel &amp; Spatial Reliability (Scale nhẹ)</text>
+
+  <rect x="590" y="494" width="268" height="48" rx="7" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.2"/>
+  <text x="724" y="515" text-anchor="middle" font-size="12.5" font-weight="700" fill="#075985">Kiểm soát mất dấu &amp; Tái xác thực</text>
+  <text x="724" y="533" text-anchor="middle" font-size="11.5" fill="#0C4A6E">Định kỳ mỗi N frame hoặc Tracking Lost</text>
+
+  <line x1="724" y1="478" x2="724" y2="490" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+
+  <line x1="530" y1="452" x2="572" y2="452" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <text x="553" y="445" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">Init</text>
+  <line x1="576" y1="518" x2="534" y2="518" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrow-cyan)"/>
+  <text x="553" y="534" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">Re-ID</text>
+
+  <path d="M 471 324 L 471 346 L 184 346 L 184 422" fill="none" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <rect x="242" y="336" width="130" height="19" rx="4" fill="#ECFDF5"/>
+  <text x="307" y="349" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">Đạt Liveness (Thật)</text>
+  <line x1="750" y1="324" x2="750" y2="422" stroke="#0284C7" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+
+  <!-- ==================== LAYER 4: SHIFT MANAGEMENT & VOTING/DEBOUNCE ==================== -->
+  <rect x="52" y="592" width="838" height="114" rx="10" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <text x="66" y="612" font-size="12" font-weight="700" fill="#6D28D9">
+    4. TẦNG QUẢN LÝ CA LÁI, LỌC NHIỄU (MULTI-FRAME VOTING) &amp; CHỐNG SPAM
+  </text>
+
+  <rect x="68" y="624" width="246" height="68" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="191" y="647" text-anchor="middle" font-size="13" font-weight="700" fill="#4C1D95">Máy trạng thái ca lái</text>
+  <text x="191" y="665" text-anchor="middle" font-size="12" fill="#475569">Check-in → Active → Đổi tài</text>
+  <text x="191" y="681" text-anchor="middle" font-size="12" fill="#475569">→ Tạm dừng / Check-out</text>
+
+  <rect x="348" y="624" width="246" height="68" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="471" y="646" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">Lọc nhiễu Voting &amp; Debounce</text>
+  <text x="471" y="664" text-anchor="middle" font-size="11.5" fill="#5B21B6">Xác nhận sau k=3 lần liên tiếp</text>
+  <text x="471" y="681" text-anchor="middle" font-size="11.5" fill="#475569">Cooldown chống spam / Quá giờ</text>
+
+  <rect x="628" y="624" width="244" height="68" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="750" y="647" text-anchor="middle" font-size="13" font-weight="700" fill="#4C1D95">Ghi nhật ký &amp; Tạo sự kiện</text>
+  <text x="750" y="665" text-anchor="middle" font-size="12" fill="#475569">Driver ID, Timestamp, GPS</text>
+  <text x="750" y="681" text-anchor="middle" font-size="12" fill="#475569">Ảnh minh chứng + Sự kiện sạch</text>
+
+  <line x1="191" y1="542" x2="191" y2="620" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <path d="M 724 542 L 724 578 L 471 578 L 471 620" fill="none" stroke="#0284C7" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <line x1="314" y1="658" x2="344" y2="658" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <line x1="594" y1="658" x2="624" y2="658" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <path d="M 872 164 L 898 164 L 898 658 L 876 658" fill="none" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+
+  <!-- ==================== LAYER 5: LOCAL STORAGE & UI ==================== -->
+  <rect x="52" y="730" width="838" height="128" rx="10" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.5"/>
+  <text x="66" y="750" font-size="12" font-weight="700" fill="#BE123C">
+    5. TẦNG LƯU TRỮ CỤC BỘ, HIỂN THỊ &amp; ĐỒNG BỘ (STORAGE, UI &amp; SYNC)
+  </text>
+
+  <rect x="68" y="762" width="246" height="80" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="191" y="786" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">CSDL Cục bộ (SQLite / Room)</text>
+  <text x="191" y="805" text-anchor="middle" font-size="12" fill="#475569">Lưu Embeddings tài xế (Offline)</text>
+  <text x="191" y="823" text-anchor="middle" font-size="12" fill="#475569">Lưu lịch sử &amp; hàng đợi đồng bộ</text>
+
+  <rect x="348" y="762" width="246" height="80" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="471" y="786" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">Giao diện Android Box (UI)</text>
+  <text x="471" y="805" text-anchor="middle" font-size="12" fill="#475569">Camera Preview + CSRT BBox</text>
+  <text x="471" y="823" text-anchor="middle" font-size="12" fill="#475569">Tên, Liveness, Thời lượng, TTS</text>
+
+  <rect x="628" y="762" width="244" height="80" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="750" y="786" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">Dịch vụ Đồng bộ (Sync Worker)</text>
+  <text x="750" y="805" text-anchor="middle" font-size="12" fill="#475569">Đẩy sự kiện đã lọc Voting (4G)</text>
+  <text x="750" y="823" text-anchor="middle" font-size="12" fill="#475569">Cập nhật danh sách khuôn mặt</text>
+
+  <line x1="191" y1="692" x2="191" y2="758" stroke="#E11D48" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <line x1="471" y1="692" x2="471" y2="758" stroke="#E11D48" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <line x1="750" y1="692" x2="750" y2="758" stroke="#E11D48" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <path d="M 750 842 L 750 854 L 191 854 L 191 846" fill="none" stroke="#E11D48" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-rose)"/>
+
+  <path d="M 68 802 L 34 802 L 34 518 L 78 518" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"/>
+  <text x="27" y="660" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309" transform="rotate(-90 27 660)">
+    Nạp Embeddings mẫu (Offline)
+  </text>
+
+  <!-- ==================== CLOUD & OWNER APP CONTAINER ==================== -->
+  <rect x="936" y="76" width="294" height="802" rx="14" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+  <rect x="954" y="64" width="258" height="24" rx="6" fill="#334155"/>
+  <text x="1083" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">
+    CLOUD &amp; ỨNG DỤNG CHỦ PHƯƠNG TIỆN
+  </text>
+
+  <rect x="952" y="106" width="232" height="122" rx="9" fill="#F0F9FF" stroke="#0284C7" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="952" y="106" width="232" height="28" rx="9" fill="#0284C7"/>
+  <text x="1068" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">App Mobile Chủ Phương Tiện</text>
+  <text x="1068" y="154" text-anchor="middle" font-size="12" font-weight="600" fill="#075985">Nhận thông báo đã lọc chống spam</text>
+  <text x="1068" y="174" text-anchor="middle" font-size="12" fill="#334155">• Kết quả quét: Mở / Đổi ca lái</text>
+  <text x="1068" y="194" text-anchor="middle" font-size="12" fill="#334155">• Cảnh báo Giả mạo / Người lạ</text>
+  <text x="1068" y="214" text-anchor="middle" font-size="12" fill="#334155">• Cảnh báo quá giờ + Ảnh xác thực</text>
+
+  <rect x="952" y="258" width="232" height="104" rx="9" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="952" y="258" width="232" height="28" rx="9" fill="#334155"/>
+  <text x="1068" y="277" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Web Dashboard Quản trị</text>
+  <text x="1068" y="306" text-anchor="middle" font-size="12" fill="#334155">Giám sát trạng thái toàn đội xe</text>
+  <text x="1068" y="326" text-anchor="middle" font-size="12" fill="#334155">Thống kê giờ lái &amp; xuất báo cáo</text>
+  <text x="1068" y="346" text-anchor="middle" font-size="12" fill="#334155">Quản lý tài xế &amp; thiết bị Box</text>
+
+  <rect x="952" y="392" width="232" height="104" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="952" y="392" width="232" height="28" rx="9" fill="#0F766E"/>
+  <text x="1068" y="411" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Đăng ký tài xế (Enrollment)</text>
+  <text x="1068" y="440" text-anchor="middle" font-size="12" fill="#334155">Thêm / sửa hồ sơ tài xế</text>
+  <text x="1068" y="460" text-anchor="middle" font-size="12" fill="#334155">Trích xuất MobileFaceNet mẫu</text>
+  <text x="1068" y="480" text-anchor="middle" font-size="12" fill="#334155">Đồng bộ Embeddings xuống Box</text>
+
+  <rect x="952" y="530" width="232" height="122" rx="9" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="952" y="530" width="232" height="28" rx="9" fill="#1D4ED8"/>
+  <text x="1068" y="549" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">CSDL Trung tâm &amp; Push Service</text>
+  <text x="1068" y="578" text-anchor="middle" font-size="12" fill="#334155">Kho Embeddings &amp; Nhật ký ca lái</text>
+  <text x="1068" y="598" text-anchor="middle" font-size="12" fill="#334155">Lưu ảnh bằng chứng (Object S3)</text>
+  <text x="1068" y="618" text-anchor="middle" font-size="12" font-weight="600" fill="#0284C7">Dịch vụ thông báo (FCM / APNs)</text>
+  <text x="1068" y="638" text-anchor="middle" font-size="12" fill="#334155">Đẩy cảnh báo theo sự kiện sạch</text>
+
+  <rect x="952" y="756" width="232" height="92" rx="9" fill="#FFFFFF" stroke="#BE123C" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="952" y="756" width="232" height="28" rx="9" fill="#BE123C"/>
+  <text x="1068" y="775" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">API / MQTT Gateway</text>
+  <text x="1068" y="805" text-anchor="middle" font-size="12" fill="#334155">HTTPS / TLS RESTful API</text>
+  <text x="1068" y="826" text-anchor="middle" font-size="12" fill="#334155">Đồng bộ 2 chiều với Android Box</text>
+
+  <line x1="1068" y1="756" x2="1068" y2="656" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" marker-start="url(#arrow-slate)"/>
+  <line x1="1068" y1="530" x2="1068" y2="500" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" marker-start="url(#arrow-slate)"/>
+  <line x1="1068" y1="392" x2="1068" y2="366" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <path d="M 1184 615 L 1212 615 L 1212 168 L 1188 168" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrow-cyan)"/>
+  <text x="1222" y="392" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0284C7" transform="rotate(-90 1222 392)">
+    Thông báo đẩy (FCM / Push Notification)
+  </text>
+
+  <line x1="872" y1="802" x2="948" y2="802" stroke="#BE123C" stroke-width="2.2" marker-end="url(#arrow-rose)" marker-start="url(#arrow-rose)"/>
+  <rect x="884" y="772" width="58" height="20" rx="4" fill="#FFF1F2"/>
+  <text x="913" y="786" text-anchor="middle" font-size="11" font-weight="700" fill="#BE123C">4G/Wi-Fi</text>
+</svg>

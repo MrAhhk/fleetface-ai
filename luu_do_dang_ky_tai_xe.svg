@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="s1" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="430" fill="#FFFFFF"/>
+
+  <text x="560" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">
+    LƯU ĐỒ QUY TRÌNH ĐĂNG KÝ KHUÔN MẶT TÀI XẾ (ENROLLMENT FLOW)
+  </text>
+  <text x="560" y="56" text-anchor="middle" font-size="13" fill="#475569">
+    Tạo vector đặc trưng chuẩn (Mean Embedding) bằng MobileFaceNet (CNN) và đồng bộ xuống Android Box
+  </text>
+
+  <!-- Row 1 (y = 135) -->
+  <!-- Start -->
+  <rect x="28" y="114" width="118" height="42" rx="21" fill="#1E3A8A" filter="url(#s1)"/>
+  <text x="87" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">BẮT ĐẦU</text>
+  <line x1="146" y1="135" x2="178" y2="135" stroke="#334155" stroke-width="1.8" marker-end="url(#a1)"/>
+
+  <!-- Input Driver Info + Capture K Images -->
+  <polygon points="196,104 416,104 400,166 180,166" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" filter="url(#s1)"/>
+  <text x="298" y="131" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">Nhập hồ sơ tài xế (ID, Tên)</text>
+  <text x="298" y="150" text-anchor="middle" font-size="12" fill="#1E40AF">&amp; Chụp K ảnh đa góc (K = 5–10)</text>
+  <line x1="408" y1="135" x2="444" y2="135" stroke="#334155" stroke-width="1.8" marker-end="url(#a1)"/>
+
+  <!-- Face Detection & Quality Check -->
+  <rect x="448" y="103" width="222" height="64" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.6" filter="url(#s1)"/>
+  <text x="559" y="129" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">Phát hiện khuôn mặt &amp; 5 mốc</text>
+  <text x="559" y="149" text-anchor="middle" font-size="12" fill="#047857">Kiểm tra độ nét, ánh sáng, 1 mặt</text>
+  <line x1="670" y1="135" x2="710" y2="135" stroke="#334155" stroke-width="1.8" marker-end="url(#a1)"/>
+
+  <!-- Decision: Valid Quality? -->
+  <polygon points="814,92 914,135 814,178 714,135" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#s1)"/>
+  <text x="814" y="131" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Đạt chất lượng</text>
+  <text x="814" y="149" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">&amp; đủ K ảnh?</text>
+
+  <!-- NO -> Loop back to Capture -->
+  <path d="M 814 92 L 814 72 L 298 72 L 298 100" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#a-red)"/>
+  <rect x="498" y="61" width="136" height="20" rx="4" fill="#FEE2E2"/>
+  <text x="566" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#DC2626">Sai — Chụp bổ sung</text>
+
+  <!-- YES -> Down to Row 2 -->
+  <path d="M 814 178 L 814 238" fill="none" stroke="#15803D" stroke-width="1.8" marker-end="url(#a-green)"/>
+  <text x="836" y="212" font-size="12" font-weight="700" fill="#15803D">Đúng</text>
+
+  <!-- Row 2 (Right-to-Left, y = 278) -->
+  <!-- Align & MobileFaceNet -->
+  <rect x="688" y="242" width="252" height="72" rx="8" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.6" filter="url(#s1)"/>
+  <text x="814" y="264" text-anchor="middle" font-size="12.5" font-weight="700" fill="#854D0E">Căn chỉnh (112×112) &amp; Trích xuất</text>
+  <text x="814" y="283" text-anchor="middle" font-size="12" fill="#713F12">Đưa K ảnh qua MobileFaceNet (CNN)</text>
+  <text x="814" y="302" text-anchor="middle" font-size="12" fill="#713F12">→ Thu K vector đặc trưng E₁...E_K</text>
+  <line x1="688" y1="278" x2="644" y2="278" stroke="#334155" stroke-width="1.8" marker-end="url(#a1)"/>
+
+  <!-- Mean Embedding & L2 Norm -->
+  <rect x="396" y="242" width="244" height="72" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6" filter="url(#s1)"/>
+  <text x="518" y="264" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">Tổng hợp Vector đại diện</text>
+  <text x="518" y="283" text-anchor="middle" font-size="12" fill="#5B21B6">Tính trung bình E_mean = (1/K) Σ E_i</text>
+  <text x="518" y="302" text-anchor="middle" font-size="12" fill="#5B21B6">Chuẩn hóa L2: E_ref = E_mean / ‖E_mean‖₂</text>
+  <line x1="396" y1="278" x2="352" y2="278" stroke="#334155" stroke-width="1.8" marker-end="url(#a1)"/>
+
+  <!-- Save DB & Sync -->
+  <rect x="108" y="242" width="240" height="72" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" filter="url(#s1)"/>
+  <text x="228" y="264" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">Lưu CSDL &amp; Đồng bộ Box</text>
+  <text x="228" y="283" text-anchor="middle" font-size="12" fill="#9F1239">Lưu (Driver_ID, Tên, E_ref) vào</text>
+  <text x="228" y="302" text-anchor="middle" font-size="12" fill="#9F1239">SQLite Android Box &amp; Server DB</text>
+
+  <!-- End -->
+  <line x1="228" y1="314" x2="228" y2="358" stroke="#334155" stroke-width="1.8" marker-end="url(#a1)"/>
+  <rect x="160" y="362" width="136" height="40" rx="20" fill="#334155" filter="url(#s1)"/>
+  <text x="228" y="387" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">KẾT THÚC</text>
+
+  <!-- Note box bottom right -->
+  <rect x="396" y="340" width="544" height="68" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="412" y="361" font-size="12" font-weight="700" fill="#334155">Ghi chú kỹ thuật:</text>
+  <text x="412" y="380" font-size="12" fill="#475569">Chụp đa góc (chính diện, nghiêng trái/phải 15°, ánh sáng khác nhau) và chuẩn hóa L2 giúp tăng độ ổn</text>
+  <text x="412" y="397" font-size="11.5" fill="#475569">định Cosine Similarity khi nhận diện thực tế trong cabin xe (ngược sáng, rung lắc, đeo kính).</text>
+</svg>

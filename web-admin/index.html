@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetFace AI — Điều hành Giám sát Tài xế</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- SLIM LEFT ICON RAIL (Matching Reference Image 2) -->
+    <aside class="icon-rail">
+      <div class="rail-top">
+        <div class="brand-mark" title="FleetFace AI">F.</div>
+        <nav class="rail-nav">
+          <button class="rail-btn active" data-page="overview" title="Tổng quan đội xe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          </button>
+          <button class="rail-btn" data-page="alerts" title="Cảnh báo & Quét khuôn mặt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="nav-alert-badge" class="rail-badge">0</span>
+          </button>
+          <button class="rail-btn" data-page="drivers" title="Quản lý tài xế (Embeddings)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+          <button class="rail-btn" data-page="shifts" title="Nhật ký ca lái">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </button>
+          <button class="rail-btn" data-page="settings" title="Cloud & Tham số AI">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-bottom">
+        <span id="conn-dot" class="conn-pill" title="Trạng thái kết nối Cloud"></span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT CANVAS -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="welcome-title">Xin chào, Điều hành viên 👋</h1>
+          <div class="welcome-sub">
+            <span id="conn-label">Đang kết nối Cloud...</span>
+            <span>•</span>
+            <span id="conn-url">...</span>
+            <span>•</span>
+            <span id="last-sync">--:--:--</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="global-search" type="text" placeholder="Tìm biển số, tài xế, sự kiện..." oninput="renderAll()" />
+          </div>
+          <button class="btn dark" onclick="exportShiftsCsv()">⬇ Xuất CSV</button>
+          <div class="avatar-circle" title="Quản trị viên">AD</div>
+        </div>
+      </header>
+
+      <!-- PAGE 1: OVERVIEW (BENTO GRID + CALENDAR) -->
+      <section id="page-overview" class="page active">
+        <div class="bento-main-grid">
+          <!-- LEFT COLUMN -->
+          <div>
+            <div class="section-heading">
+              <span>Hoạt động đội xe hôm nay <span id="hero-total-count" class="count">(0)</span></span>
+              <button class="btn sm ghost" onclick="refreshAll()">↻ Đồng bộ</button>
+            </div>
+
+            <div class="hero-pair">
+              <div class="pastel-hero mint" onclick="switchPage('shifts')">
+                <div class="hero-top">
+                  <span class="chip dark">Android Box Edge AI</span>
+                  <span class="rating-pill">★ <span id="hero-fps">30.0</span> FPS</span>
+                </div>
+                <div class="hero-bottom">
+                  <div>
+                    <div class="hero-title">Giám sát CSRT &amp; Ca lái</div>
+                    <div id="hero-boxes-sub" class="hero-sub">0 thiết bị đang kết nối Cloud</div>
+                  </div>
+                  <span class="arrow-circle">↗</span>
+                </div>
+              </div>
+
+              <div class="pastel-hero pink" onclick="switchPage('alerts')">
+                <div class="hero-top">
+                  <span class="chip dark">Liveness + Voting k=3</span>
+                  <span class="rating-pill">🔔 <span id="hero-alerts-num">0</span> sự kiện</span>
+                </div>
+                <div class="hero-bottom">
+                  <div>
+                    <div class="hero-title">Cảnh báo &amp; Quét mặt</div>
+                    <div id="hero-danger-sub" class="hero-sub">0 cảnh báo bất thường hôm nay</div>
+                  </div>
+                  <span class="arrow-circle">↗</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-heading">
+              <span>Tiến độ &amp; Trạng thái phương tiện</span>
+            </div>
+
+            <div class="kpi-trio">
+              <div class="kpi-tile mint">
+                <div class="lbl">Box trực tuyến</div>
+                <div class="bottom-row">
+                  <div id="kpi-boxes" class="num">0/0</div>
+                  <span class="arrow-circle" onclick="switchPage('overview')">↗</span>
+                </div>
+              </div>
+              <div class="kpi-tile yellow">
+                <div class="lbl">Ca đang chạy</div>
+                <div class="bottom-row">
+                  <div id="kpi-active-shifts" class="num">0</div>
+                  <span class="arrow-circle" onclick="switchPage('shifts')">↗</span>
+                </div>
+              </div>
+              <div class="kpi-tile lavender">
+                <div class="lbl">Tài xế (128-D)</div>
+                <div class="bottom-row">
+                  <div id="kpi-drivers" class="num">0</div>
+                  <span class="arrow-circle" onclick="switchPage('drivers')">↗</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="devices-grid" class="vehicle-stack"></div>
+          </div>
+
+          <!-- RIGHT COLUMN: CALENDAR + RECENT SCAN SCHEDULE -->
+          <div>
+            <div class="section-heading">
+              <span>Lịch giám sát &amp; Thông báo</span>
+            </div>
+
+            <div class="calendar-card">
+              <div class="cal-head">
+                <span id="cal-month-label" class="cal-month">Tháng 12, 2026</span>
+                <div class="cal-nav">
+                  <button onclick="shiftCalMonth(-1)">‹</button>
+                  <button onclick="shiftCalMonth(1)">›</button>
+                </div>
+              </div>
+              <div id="cal-grid" class="cal-grid"></div>
+            </div>
+
+            <div id="recent-alerts" class="schedule-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: ALERTS -->
+      <section id="page-alerts" class="page">
+        <div class="white-card">
+          <div class="card-head">
+            <h2>Trung tâm Cảnh báo &amp; Kết quả Quét Khuôn mặt</h2>
+            <div class="row">
+              <select id="alert-filter" onchange="renderAlerts()">
+                <option value="ALL">Tất cả sự kiện</option>
+                <option value="SPOOFING">Giả mạo (Spoofing)</option>
+                <option value="UNKNOWN">Người lạ (Unknown)</option>
+                <option value="OVERTIME">Quá giờ lái</option>
+                <option value="DRIVER_SWITCH">Đổi tài xế</option>
+                <option value="CHECK_IN">Mở ca (Check-in)</option>
+                <option value="CHECK_OUT">Đóng ca (Check-out)</option>
+                <option value="DRIVER_MISSING">Rời vị trí lái</option>
+              </select>
+              <button class="btn yellow sm" onclick="sendTestAlert()">⚡ Gửi test về App Chủ xe</button>
+              <button class="btn danger sm" onclick="clearCloudAlerts()">Xóa lịch sử</button>
+            </div>
+          </div>
+          <div id="all-alerts" class="alert-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: DRIVERS -->
+      <section id="page-drivers" class="page">
+        <div class="white-card">
+          <div class="card-head">
+            <h2>Hồ sơ Tài xế &amp; Vector Đặc trưng MobileFaceNet</h2>
+            <span class="chip lavender">Tự đồng bộ xuống toàn bộ Android Box</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ảnh mẫu</th>
+                  <th>Mã tài xế</th>
+                  <th>Họ và tên</th>
+                  <th>Xe phân công</th>
+                  <th>Vector đặc trưng</th>
+                  <th>Ngày đăng ký</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="drivers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: SHIFTS -->
+      <section id="page-shifts" class="page">
+        <div class="white-card">
+          <div class="card-head">
+            <h2>Nhật ký Ca lái Toàn đội xe</h2>
+            <div class="row">
+              <select id="shift-filter" onchange="renderShifts()">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="ACTIVE">Đang chạy (ACTIVE)</option>
+                <option value="CLOSED">Đã kết thúc (CLOSED)</option>
+              </select>
+              <button class="btn dark sm" onclick="exportShiftsCsv()">⬇ Xuất CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã ca</th>
+                  <th>Xe / Box</th>
+                  <th>Tài xế</th>
+                  <th>Bắt đầu</th>
+                  <th>Kết thúc</th>
+                  <th>Thời lượng</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="shifts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: CLOUD & REMOTE AI SETTINGS -->
+      <section id="page-settings" class="page">
+        <div class="grid-2">
+          <div class="white-card">
+            <div class="card-head">
+              <h2>☁️ Nguồn Cloud Miễn Phí (Firebase RTDB / Relay)</h2>
+            </div>
+            <p class="muted" style="margin-bottom:14px;line-height:1.5;">
+              Dán link <strong>Firebase Realtime Database (Gói Spark Free 0đ)</strong> hoặc dùng URL LAN Relay <code>/cloud</code>. Cả 2 APK (Android Box &amp; Điện thoại Chủ xe) và Web Dashboard này đồng bộ cùng 1 URL.
+            </p>
+            <div class="form-group">
+              <label>Cloud Base URL</label>
+              <input id="inp-cloud-url" type="text" placeholder="https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app" />
+            </div>
+            <div class="form-group">
+              <label>Auth Token (để trống nếu dùng Rules mở demo)</label>
+              <input id="inp-cloud-auth" type="text" placeholder="(Tùy chọn)" />
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn dark" onclick="saveCloudConfig()">💾 Lưu &amp; Kết nối</button>
+              <button class="btn mint" onclick="useLocalCloud()">Dùng Cloud Local</button>
+              <button class="btn yellow" onclick="seedDemoData()">✨ Nạp dữ liệu mẫu</button>
+            </div>
+            <div id="cloud-test-msg" class="status-msg"></div>
+          </div>
+
+          <div class="white-card">
+            <div class="card-head">
+              <h2>⚙️ Tham số AI từ xa (Đẩy xuống Android Box)</h2>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Ngưỡng Cosine (τ)</label>
+                <input id="set-tau" type="number" step="0.02" min="0.25" max="0.80" value="0.40" />
+              </div>
+              <div class="form-group">
+                <label>Chu kỳ tái xác thực (N)</label>
+                <input id="set-n" type="number" step="5" min="15" max="150" value="45" />
+              </div>
+              <div class="form-group">
+                <label>Multi-frame Voting (k)</label>
+                <input id="set-k" type="number" step="1" min="1" max="5" value="3" />
+              </div>
+              <div class="form-group">
+                <label>Cooldown chống spam (s)</label>
+                <input id="set-cool" type="number" step="5" min="5" max="300" value="20" />
+              </div>
+              <div class="form-group">
+                <label>Quá giờ lái T_max (s)</label>
+                <input id="set-tmax" type="number" step="30" min="30" max="14400" value="14400" />
+              </div>
+              <div class="form-group">
+                <label>Ngưỡng Liveness</label>
+                <input id="set-live-th" type="number" step="0.05" min="0.20" max="0.85" value="0.45" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input id="set-live-on" type="checkbox" checked />
+                Bật Chống giả mạo khuôn mặt (Liveness Detection — PA 3)
+              </label>
+            </div>
+            <button class="btn dark" onclick="pushAiSettings()">☁️ Đồng bộ xuống toàn bộ Android Box</button>
+            <div id="ai-save-msg" class="status-msg"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EVIDENCE PHOTO MODAL -->
+  <div id="img-modal" class="modal hidden" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modal-img" src="" alt="Evidence" />
+      <div id="modal-caption" class="modal-caption"></div>
+      <button class="btn dark sm" onclick="closeModal()">Đóng</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

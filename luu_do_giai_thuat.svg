@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 1375" width="1220" height="1375" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1220" height="1375" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="610" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#0F172A">
+    LƯU ĐỒ GIẢI THUẬT ĐỊNH DANH TÀI XẾ &amp; GIÁM SÁT CA LÁI THỜI GIAN THỰC
+  </text>
+  <text x="610" y="56" text-anchor="middle" font-size="13" fill="#475569">
+    MobileFaceNet (FP16/INT8 + NNAPI)  |  Liveness Detection  |  CSRT (640×360)  |  Voting (k=3) &amp; Cooldown → App Chủ xe
+  </text>
+
+  <!-- Subtle Branch Zone Containers -->
+  <rect x="74" y="502" width="322" height="444" rx="12" fill="#F0F9FF" fill-opacity="0.65" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="92" y="491" width="268" height="22" rx="5" fill="#0284C7"/>
+  <text x="226" y="506" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">NHÁNH THEO DÕI (CSRT TRACKER 640×360)</text>
+
+  <rect x="618" y="502" width="558" height="702" rx="12" fill="#FFFBEB" fill-opacity="0.65" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="636" y="491" width="398" height="22" rx="5" fill="#D97706"/>
+  <text x="835" y="506" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">NHÁNH PHÁT HIỆN, LIVENESS &amp; MOBILEFACENET (FP16/INT8)</text>
+
+  <!-- ==================== 1. START ==================== -->
+  <rect x="450" y="74" width="180" height="40" rx="20" fill="#1E3A8A" filter="url(#sh)"/>
+  <text x="540" y="99" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">BẮT ĐẦU</text>
+  <line x1="540" y1="114" x2="540" y2="134" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- ==================== 2. INITIALIZE ==================== -->
+  <rect x="235" y="138" width="610" height="72" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="540" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Khởi tạo hệ thống tối ưu biên trên Android Box</text>
+  <text x="540" y="178" text-anchor="middle" font-size="12" fill="#334155">Tải MobileFaceNet (TFLite FP16/INT8 + NNAPI) &amp; Liveness Model, nạp Embeddings SQLite</text>
+  <text x="540" y="197" text-anchor="middle" font-size="12" fill="#475569">Thiết lập: is_tracking=False, frame_cnt=0, miss_cnt=0, vote_buf=[], last_notify=0</text>
+  <line x1="540" y1="210" x2="540" y2="232" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- ==================== 3. READ FRAME + RESIZE 640x360 ==================== -->
+  <polygon points="340,236 760,236 740,284 320,284" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="540" y="257" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">Đọc khung hình Camera Cabin &amp; Resize 640×360</text>
+  <text x="540" y="275" text-anchor="middle" font-size="11.5" fill="#1D4ED8">(Giảm tải CPU cho CSRT Tracker &amp; Face Detector)</text>
+  <line x1="540" y1="284" x2="540" y2="306" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- ==================== 4. DECISION: STOP? ==================== -->
+  <polygon points="540,310 665,348 540,386 415,348" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="540" y="344" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Tắt máy (ACC OFF)</text>
+  <text x="540" y="361" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">hoặc Dừng hệ thống?</text>
+
+  <line x1="665" y1="348" x2="732" y2="348" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <text x="698" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">Đúng</text>
+
+  <rect x="736" y="319" width="268" height="58" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="870" y="342" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Đóng ca lái (Check-out)</text>
+  <text x="870" y="361" text-anchor="middle" font-size="11.5" fill="#475569">Lưu Log, gửi tổng kết ca về App chủ xe</text>
+
+  <line x1="1004" y1="348" x2="1044" y2="348" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="1048" y="328" width="136" height="40" rx="20" fill="#334155" filter="url(#sh)"/>
+  <text x="1116" y="353" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">KẾT THÚC</text>
+
+  <line x1="540" y1="386" x2="540" y2="408" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="560" y="401" font-size="12" font-weight="700" fill="#DC2626">Sai</text>
+
+  <!-- ==================== 5. DECISION: IS TRACKING? ==================== -->
+  <polygon points="540,412 690,452 540,492 390,452" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="540" y="447" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">is_tracking == True</text>
+  <text x="540" y="465" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">và frame_cnt &lt; N?</text>
+
+  <path d="M 390 452 L 235 452 L 235 524" fill="none" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <rect x="268" y="432" width="96" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="316" y="445" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">Đúng (Track)</text>
+
+  <path d="M 690 452 L 790 452 L 790 524" fill="none" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <rect x="702" y="432" width="184" height="18" rx="4" fill="#FEE2E2"/>
+  <text x="794" y="445" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Sai (Mới / Tái xác thực)</text>
+
+  <!-- ==================== LEFT BRANCH: CSRT TRACKER ==================== -->
+  <rect x="90" y="528" width="290" height="60" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="235" y="553" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">Cập nhật vị trí bằng CSRT (640×360)</text>
+  <text x="235" y="573" text-anchor="middle" font-size="12" fill="#0C4A6E">success, bbox = CSRT.update(f_small); frame_cnt++</text>
+  <line x1="235" y1="588" x2="235" y2="622" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <polygon points="235,626 355,666 235,706 115,666" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="235" y="662" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Theo dõi thành công</text>
+  <text x="235" y="679" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">(success == True)?</text>
+
+  <line x1="355" y1="666" x2="411" y2="666" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="382" y="658" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Sai</text>
+
+  <rect x="415" y="638" width="166" height="56" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="498" y="661" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Mất dấu khuôn mặt</text>
+  <text x="498" y="680" text-anchor="middle" font-size="11.5" fill="#7F1D1D">is_tracking = False; miss++</text>
+  <path d="M 498 638 L 498 558 L 631 558" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+  <text x="562" y="550" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B91C1C">Phát hiện lại</text>
+
+  <line x1="235" y1="706" x2="235" y2="736" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <text x="258" y="724" font-size="12" font-weight="700" fill="#15803D">Đúng</text>
+
+  <rect x="90" y="740" width="290" height="60" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="235" y="764" text-anchor="middle" font-size="13" font-weight="700" fill="#14532D">Giữ định danh tài xế (current_driver)</text>
+  <text x="235" y="784" text-anchor="middle" font-size="12" fill="#166534">miss_cnt = 0; Cập nhật thời gian lái liên tục</text>
+  <line x1="235" y1="800" x2="235" y2="834" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <polygon points="235,838 365,880 235,922 105,880" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="235" y="875" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Thời gian lái liên tục</text>
+  <text x="235" y="892" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">&gt; Ngưỡng quy định?</text>
+
+  <line x1="365" y1="880" x2="411" y2="880" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="388" y="872" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Đúng</text>
+
+  <rect x="415" y="846" width="174" height="68" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="502" y="868" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Cảnh báo quá giờ lái</text>
+  <text x="502" y="886" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Loa/TTS + Kiểm Cooldown</text>
+  <text x="502" y="903" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0369A1">→ Bật cờ gửi App chủ xe</text>
+
+  <line x1="235" y1="922" x2="235" y2="1220" stroke="#15803D" stroke-width="1.8"/>
+  <text x="255" y="942" font-size="12" font-weight="700" fill="#15803D">Sai</text>
+  <line x1="502" y1="914" x2="502" y2="1220" stroke="#DC2626" stroke-width="1.6"/>
+
+  <!-- ==================== RIGHT BRANCH: DETECT -> LIVENESS -> MOBILEFACENET -> VOTING ==================== -->
+  <!-- P_DETECT -->
+  <rect x="635" y="528" width="310" height="58" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="790" y="552" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">Phát hiện khuôn mặt &amp; 5 Landmarks</text>
+  <text x="790" y="571" text-anchor="middle" font-size="12" fill="#047857">(MTCNN / RetinaFace / YuNet → BBox)</text>
+  <line x1="790" y1="586" x2="790" y2="612" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- D_FACE -->
+  <polygon points="790,616 910,652 790,688 670,652" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="790" y="648" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Phát hiện thấy</text>
+  <text x="790" y="665" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">khuôn mặt?</text>
+
+  <line x1="910" y1="652" x2="968" y2="652" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="938" y="644" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Sai</text>
+
+  <rect x="972" y="616" width="188" height="72" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="1066" y="637" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">miss_cnt += 1</text>
+  <text x="1066" y="655" text-anchor="middle" font-size="11.5" fill="#78350F">Nếu miss_cnt &gt; M_max:</text>
+  <text x="1066" y="672" text-anchor="middle" font-size="11.5" fill="#78350F">Cảnh báo rời ghế + Cooldown</text>
+  <line x1="1160" y1="652" x2="1194" y2="652" stroke="#D97706" stroke-width="1.6"/>
+
+  <!-- D_LIVE (PA 3: Liveness Detection) -->
+  <line x1="790" y1="688" x2="790" y2="714" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <text x="812" y="704" font-size="12" font-weight="700" fill="#15803D">Đúng</text>
+
+  <polygon points="790,718 920,758 790,798 660,758" fill="#DCFCE7" stroke="#059669" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="790" y="753" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">Đạt Liveness (Người thật)?</text>
+  <text x="790" y="771" text-anchor="middle" font-size="11.5" fill="#047857">(Chớp mắt EAR / MiniFASNet)</text>
+
+  <!-- Spoofing detected -->
+  <line x1="920" y1="758" x2="968" y2="758" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="944" y="750" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Sai</text>
+
+  <rect x="972" y="720" width="188" height="76" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="1066" y="741" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Phát hiện GIẢ MẠO</text>
+  <text x="1066" y="759" text-anchor="middle" font-size="11.5" fill="#7F1D1D">(Ảnh in / Màn hình điện thoại)</text>
+  <text x="1066" y="776" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Voting k=3 + Cooldown:</text>
+  <text x="1066" y="791" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">Chụp ảnh → Gửi App chủ xe</text>
+  <line x1="1160" y1="758" x2="1194" y2="758" stroke="#DC2626" stroke-width="1.6"/>
+
+  <!-- P_CNN (PA 1: Quantized MobileFaceNet FP16/INT8 + NNAPI) -->
+  <line x1="790" y1="798" x2="790" y2="824" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <text x="812" y="814" font-size="12" font-weight="700" fill="#15803D">Đúng</text>
+
+  <rect x="635" y="828" width="310" height="68" rx="8" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="790" y="849" text-anchor="middle" font-size="12.5" font-weight="700" fill="#854D0E">Align (112×112) &amp; MobileFaceNet (FP16/INT8)</text>
+  <text x="790" y="868" text-anchor="middle" font-size="12" fill="#713F12">Suy luận NNAPI → Vector E_curr (L2 Norm)</text>
+  <text x="790" y="886" text-anchor="middle" font-size="12" fill="#713F12">Tính Cosine Similarity với CSDL Embeddings</text>
+  <line x1="790" y1="896" x2="790" y2="922" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- D_SIM -->
+  <polygon points="790,926 915,964 790,1002 665,964" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="790" y="960" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Max(Cosine Sim)</text>
+  <text x="790" y="977" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">≥ Ngưỡng τ?</text>
+
+  <!-- Sim < τ -> UNKNOWN + Voting k=3 (PA 4) -->
+  <line x1="915" y1="964" x2="968" y2="964" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="940" y="956" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Sai</text>
+
+  <rect x="972" y="926" width="188" height="76" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="1066" y="947" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Gán nhãn: UNKNOWN</text>
+  <text x="1066" y="965" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Voting (k=3 lần liên tiếp)</text>
+  <text x="1066" y="981" text-anchor="middle" font-size="11.5" fill="#7F1D1D">&amp; Hết Cooldown → Lưu Log</text>
+  <text x="1066" y="996" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">+ Chụp ảnh gửi App chủ xe</text>
+  <line x1="1160" y1="964" x2="1194" y2="964" stroke="#DC2626" stroke-width="1.6"/>
+
+  <!-- Right-edge Alert Rail connecting P_NOFACE, P_SPOOF, P_UNKNOWN cleanly down to Merge Bus -->
+  <path d="M 1194 652 L 1194 1220 L 790 1220" fill="none" stroke="#DC2626" stroke-width="1.6"/>
+
+  <!-- Sim >= τ -> P_SHIFT (with Voting k=3 & Debounce - PA 4) -->
+  <line x1="790" y1="1002" x2="790" y2="1028" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <text x="812" y="1018" font-size="12" font-weight="700" fill="#15803D">Đúng</text>
+
+  <rect x="635" y="1032" width="310" height="74" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="790" y="1052" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">Lọc Voting (k=3) &amp; Cập nhật ca lái (Shift Logic)</text>
+  <text x="790" y="1071" text-anchor="middle" font-size="11.5" fill="#5B21B6">• Đủ k=3 lần khớp: Mở ca / Đổi tài &amp; Chụp ảnh</text>
+  <text x="790" y="1090" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0369A1">• Kiểm Cooldown → Bật cờ gửi App chủ xe</text>
+  <line x1="790" y1="1106" x2="790" y2="1130" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- P_INIT_CSRT -->
+  <rect x="635" y="1134" width="310" height="58" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="790" y="1158" text-anchor="middle" font-size="12.5" font-weight="700" fill="#075985">Khởi tạo CSRT: CSRT.init(frame_640x360, bbox)</text>
+  <text x="790" y="1178" text-anchor="middle" font-size="12" fill="#0C4A6E">is_tracking = True; frame_cnt = 0; miss_cnt = 0</text>
+  <line x1="790" y1="1192" x2="790" y2="1220" stroke="#334155" stroke-width="1.8"/>
+
+  <!-- ==================== MERGE BUS & OUTPUT + MOBILE APP PUSH ==================== -->
+  <line x1="235" y1="1220" x2="790" y2="1220" stroke="#334155" stroke-width="1.8"/>
+  <line x1="380" y1="1220" x2="380" y2="1242" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <polygon points="135,1246 645,1246 625,1306 115,1306" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="380" y="1272" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">Hiển thị UI Android Box (BBox CSRT, Tên, Liveness, Thời lượng ca)</text>
+  <text x="380" y="1292" text-anchor="middle" font-size="12" fill="#1E40AF">Lưu SQLite cục bộ &amp; Hàng đợi sự kiện đồng bộ (Offline-first)</text>
+
+  <line x1="635" y1="1276" x2="762" y2="1276" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-cyan)"/>
+  <rect x="640" y="1249" width="118" height="20" rx="4" fill="#E0F2FE"/>
+  <text x="699" y="1263" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">Đạt Voting &amp; Cool</text>
+
+  <polygon points="784,1246 1200,1246 1180,1306 764,1306" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="982" y="1272" text-anchor="middle" font-size="12.5" font-weight="700" fill="#075985">Thông báo về App Chủ phương tiện (FCM / API)</text>
+  <text x="982" y="1292" text-anchor="middle" font-size="11.5" fill="#0C4A6E">Tên tài xế, Ảnh quét, Trạng thái ca / Cảnh báo giả mạo (4G/Wi-Fi)</text>
+
+  <!-- ==================== LOOP BACK RAIL TO READ FRAME ==================== -->
+  <path d="M 982 1306 L 982 1340 L 36 1340 L 36 260 L 326 260" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="125" y1="1276" x2="36" y2="1276" stroke="#2563EB" stroke-width="2"/>
+  <text x="24" y="800" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8" transform="rotate(-90 24 800)">
+    Lặp chu trình đọc khung hình kế tiếp (Real-time Video Loop — 30 FPS)
+  </text>
+</svg>
